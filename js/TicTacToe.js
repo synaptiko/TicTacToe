@@ -1,30 +1,72 @@
-// TODO refaktoring
+import { Board } from "./Board.js";
 
-var boardTest;
-jQuery(function($) {
-  var size = 9,
-      winCount = 5,
-      firstPlayer = 'x',
-      board = new Board(size, firstPlayer, winCount),
-      $board = $('#board'),
-      $playerLeft = $('#playerLeft'), $playerRight = $('#playerRight'),
-      $playerXColorDef = $('.player.x .canvasColorDef'), $playerOColorDef = $('.player.o .canvasColorDef'),
-      $boardColorDef = $board.find('.canvasColorDef'),
-      $playerLeftSelection = $('#playerSelectLeft'),
-      $playerRightSelection = $('#playerSelectRight'),
-      $playButton = $('#play'),
-      $restartButton = $('#restart'),
-      $main = $('#main'),
-      scoreFont = $('body').css('font-family'),
-      boardView;
+const game = new Board(9, "x", 5);
+const board = document.querySelector("#board");
+const menu = document.querySelector("main");
+const players = document.querySelectorAll(".player");
+const reset = document.querySelector("#restart");
+const sides = ["x", "o"];
 
-  boardTest = board;
-  boardView = new BoardView(board,
-    $board, $playerLeft, $playerRight, $playerXColorDef, $playerOColorDef, $boardColorDef,
-    $playerLeftSelection, $playerRightSelection, $playButton, $restartButton, $main, scoreFont
-  );
-  $(window).bind("resize", function() {
-    boardView.repaint();
+function updateScores() {
+  players.forEach((button, i) => {
+    const symbol = sides[i];
+    button.className = "player " + symbol;
+    button.textContent = symbol.toUpperCase() + " " + game.score[symbol];
+    button.classList.toggle("active", symbol === game.player);
+    button.disabled = menu.hidden;
   });
-  $(window).resize();
-});
+}
+
+function move(x, y, button) {
+  const symbol = game.player;
+  if (!menu.hidden || !game.putCurrentPlayer(x, y)) return;
+  button.textContent = symbol.toUpperCase();
+  button.className = symbol;
+  button.disabled = true;
+  if (game.isGameOver()) {
+    if (game.winnerPlayer) {
+      const [a, b] = game.getWinnerCoords();
+      const dx = Math.sign(b.x - a.x);
+      const dy = Math.sign(b.y - a.y);
+      for (let i = 0; i <= Math.max(b.x - a.x, Math.abs(b.y - a.y)); i++) {
+        board.children[(a.y + i * dy) * game.size + a.x + i * dx].classList.add("win");
+      }
+      game.togglePlayer();
+    }
+    menu.querySelector("p").textContent = game.winnerPlayer
+      ? "Vyhrává " + symbol.toUpperCase() : "Remíza";
+    menu.hidden = reset.hidden = false;
+    board.inert = true;
+  }
+  updateScores();
+}
+
+function start() {
+  game.clear();
+  menu.hidden = true;
+  board.inert = false;
+  board.replaceChildren();
+  for (let i = 0; i < game.freeCellCount; i++) {
+    const button = document.createElement("button");
+    const x = i % game.size;
+    const y = Math.floor(i / game.size);
+    button.title = (x + 1) + ", " + (y + 1);
+    button.onclick = () => move(x, y, button);
+    board.append(button);
+  }
+  updateScores();
+}
+
+for (const button of players) {
+  button.onclick = () => {
+    sides.reverse();
+    updateScores();
+  };
+}
+document.querySelector("#play").onclick = start;
+reset.onclick = () => {
+  game.clearScore();
+  game.setPlayer("x");
+  start();
+};
+updateScores();

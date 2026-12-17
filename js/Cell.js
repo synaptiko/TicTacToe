@@ -1,4 +1,4 @@
-var Cell = function(player, x, y) {
+export const Cell = function(player, x, y) {
   this.player = player;
   this.x = x;
   this.y = y;

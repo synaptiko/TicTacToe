@@ -1,4 +1,6 @@
-var Board = function(size, player, winCount) {
+import { Cell } from "./Cell.js";
+
+export const Board = function(size, player, winCount) {
   this.size = size;
   this.player = player;
   this.winCount = winCount;
@@ -19,6 +21,7 @@ Board.prototype.inversePlayer = function(player) {
 }
 
 Board.prototype.putCurrentPlayer = function(x, y) {
+  if (this.isGameOver() || !this.cells[y] || x < 0 || x >= this.size) return false;
   if (!this.cells[y][x]) {
     var cell = new Cell(this.player, x, y);
 

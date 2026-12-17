@@ -1,0 +1,10 @@
+{
+  "name": "tictactoe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot server.js",
+    "start": "bun server.js",
+    "build": "bun build ./index.html --outdir dist --minify"
+  }
+}
